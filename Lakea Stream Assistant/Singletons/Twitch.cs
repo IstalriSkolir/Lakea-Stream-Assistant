@@ -29,6 +29,7 @@ using TwitchLib.Api.Helix.Models.Bits;
 using TwitchLib.Api.Helix.Models.Chat.GetChatters;
 using TwitchLib.Api.Helix.Models.Channels.GetChannelFollowers;
 using TwitchLib.Api.Helix.Models.Clips.CreateClip;
+using TwitchLib.Api.Helix.Models.ChannelPoints.UpdateCustomRewardRedemptionStatus;
 
 namespace Lakea_Stream_Assistant.Singletons
 {
@@ -43,6 +44,7 @@ namespace Lakea_Stream_Assistant.Singletons
         private static TwitchClient client;
         private static TwitchAPI api;
         private static TwitchUserManager userManager;
+        private static TwitchRedeemLists redeemLists;
         private static string channelUsername;
         private static string channelID;
         private static string channelAuthKey;
@@ -57,6 +59,7 @@ namespace Lakea_Stream_Assistant.Singletons
         #region Get Data
 
         public static TwitchUserManager UserManager { get { return  userManager; } }
+        public static TwitchRedeemLists RedeemLists { get { return redeemLists; } }
         public static bool IsEventSubConnected { get { return eventSubConnected; } set { eventSubConnected = value; } }
         public static string ChannelID { get { return channelID; } }
         public static string ClientID { get { return clientID; } }
@@ -80,6 +83,7 @@ namespace Lakea_Stream_Assistant.Singletons
                 hashChecker = new HashChecker();
                 watchStreakManager = new WatchStreakManager(config.Settings.ResourcePath, config.Settings.WatchStreakEventTriggerMultiple);
                 userManager = new TwitchUserManager(config.Settings.ResourcePath);
+                redeemLists = new TwitchRedeemLists(config.Settings.ResourcePath);
                 lakeaCommands = commands;
                 channelUsername = config.Twitch.StreamingChannel.UserName;
                 channelID = config.Twitch.StreamingChannel.ID.ToString();
@@ -221,7 +225,7 @@ namespace Lakea_Stream_Assistant.Singletons
             {
                 Dictionary<string, string> data = standardiseInput.ConvertTwitchFirstTimeChatter(e);
                 IncomingEvent eve = new IncomingEvent(EventSource.Twitch, EventType.Twitch_First_Time_Chatter, data);
-                StreamAssistant.EventHandler.NewEvent(eve);
+                Task.Run(() => { StreamAssistant.EventHandler.NewEvent(eve); });
             }
         }
 
@@ -245,7 +249,7 @@ namespace Lakea_Stream_Assistant.Singletons
                     Logs.Instance.NewLog(LogLevel.Info, "Custom Command -> " + e.Command.CommandIdentifier + e.Command.CommandText);
                     eve = new IncomingEvent(EventSource.Twitch, EventType.Twitch_Command, data);
                 }
-                StreamAssistant.EventHandler.NewEvent(eve);
+                Task.Run(() => { StreamAssistant.EventHandler.NewEvent(eve); });
             }
         }
 
@@ -259,7 +263,7 @@ namespace Lakea_Stream_Assistant.Singletons
                 Logs.Instance.NewLog(LogLevel.Info, "Twitch Raid -> " + e.RaidNotification.DisplayName);
                 Dictionary<string, string> data = standardiseInput.ConvertTwitchRaidData(e);
                 IncomingEvent eve = new IncomingEvent(EventSource.Twitch, EventType.Twitch_Raid, data);
-                StreamAssistant.EventHandler.NewEvent(eve);
+                Task.Run(() => { StreamAssistant.EventHandler.NewEvent(eve); });
             }
         }
 
@@ -273,7 +277,7 @@ namespace Lakea_Stream_Assistant.Singletons
                 Logs.Instance.NewLog(LogLevel.Info, "Twitch Subscription -> " + e.Subscriber.DisplayName + ", " + e.Subscriber.SubscriptionPlanName);
                 Dictionary<string, string> data = standardiseInput.ConvertTwitchSubscriptionData(e);
                 IncomingEvent eve = new IncomingEvent(EventSource.Twitch, EventType.Twitch_Subscription, data);
-                StreamAssistant.EventHandler.NewEvent(eve);
+                Task.Run(() => { StreamAssistant.EventHandler.NewEvent(eve); });
             }
         }
 
@@ -287,7 +291,7 @@ namespace Lakea_Stream_Assistant.Singletons
                 Logs.Instance.NewLog(LogLevel.Info, "Twitch Resubscription -> " + e.ReSubscriber.DisplayName + ", " + e.ReSubscriber.SubscriptionPlanName);
                 Dictionary<string, string> data = standardiseInput.ConvertTwitchResubscriptionData(e);
                 IncomingEvent eve = new IncomingEvent(EventSource.Twitch, EventType.Twitch_Resubscription, data);
-                StreamAssistant.EventHandler.NewEvent(eve);
+                Task.Run(() => { StreamAssistant.EventHandler.NewEvent(eve); });
             }
         }
 
@@ -301,7 +305,7 @@ namespace Lakea_Stream_Assistant.Singletons
                 Logs.Instance.NewLog(LogLevel.Info, "Twitch Prime Paid Subscription -> " + e.PrimePaidSubscriber.DisplayName + ", " + e.PrimePaidSubscriber.SubscriptionPlanName);
                 Dictionary<string, string> data = standardiseInput.ConvertTwitchPrimePaidSubscriptionData(e);
                 IncomingEvent eve = new IncomingEvent(EventSource.Twitch, EventType.Twitch_Prime_Paid_Subscription, data);
-                StreamAssistant.EventHandler.NewEvent(eve);
+                Task.Run(() => { StreamAssistant.EventHandler.NewEvent(eve); });
             }
         }
 
@@ -315,7 +319,7 @@ namespace Lakea_Stream_Assistant.Singletons
                 Logs.Instance.NewLog(LogLevel.Info, "Twitch Gifted Subscription -> " + e.GiftedSubscription.DisplayName + ", " + e.GiftedSubscription.MsgParamSubPlanName);
                 Dictionary<string, string> data = standardiseInput.ConvertTwitchGiftedSubscriptionData(e);
                 IncomingEvent eve = new IncomingEvent(EventSource.Twitch, EventType.Twitch_Gifted_Subscription, data);
-                StreamAssistant.EventHandler.NewEvent(eve);
+                Task.Run(() => { StreamAssistant.EventHandler.NewEvent(eve); });
             }
         }
 
@@ -329,7 +333,7 @@ namespace Lakea_Stream_Assistant.Singletons
                 Logs.Instance.NewLog(LogLevel.Info, "Twitch Continued Gifted Subscription -> " + e.ContinuedGiftedSubscription.DisplayName);
                 Dictionary<string, string> data = standardiseInput.ConvertTwitchContinuedGiftedSubscriptionData(e);
                 IncomingEvent eve = new IncomingEvent(EventSource.Twitch, EventType.Twitch_Continued_Gifted_Subscription, data);
-                StreamAssistant.EventHandler.NewEvent(eve);
+                Task.Run(() => { StreamAssistant.EventHandler.NewEvent(eve); });
             }
         }
 
@@ -387,7 +391,7 @@ namespace Lakea_Stream_Assistant.Singletons
             }
             catch (Exception ex)
             {
-                Terminal.Output("Twitch: Error Creating Channel Redeem -> " + ex.Message);
+                Terminal.Output($"Twitch: Error Creating Channel Redeem -> {ex.Message}");
                 Logs.Instance.NewLog(LogLevel.Error, ex);
             }
             return null;
@@ -402,7 +406,7 @@ namespace Lakea_Stream_Assistant.Singletons
             }
             catch (Exception ex)
             {
-                Terminal.Output("Twitch: Error Updating Channel Redeem -> " + ex.Message);
+                Terminal.Output($"Twitch: Error Updating Channel Redeem -> {redeemID}: {ex.Message}");
                 Logs.Instance.NewLog(LogLevel.Error, ex);
             }
             return null;
@@ -417,7 +421,7 @@ namespace Lakea_Stream_Assistant.Singletons
             }
             catch (Exception ex)
             {
-                Terminal.Output("Twitch: Error Deleting Channel Redeem -> " + ex.Message);
+                Terminal.Output($"Twitch: Error Deleting Channel Redeem ->  {ex.Message}");
                 Logs.Instance.NewLog(LogLevel.Error, ex);
             }
         }
@@ -647,6 +651,7 @@ namespace Lakea_Stream_Assistant.Singletons
         private HashChecker hashChecker;
         private StandardiseInput standardiseInput;
         private TwitchUserManager userManager;
+        private TwitchRedeemLists redeemLists;
 
         #region Initialise Service
 
@@ -666,6 +671,7 @@ namespace Lakea_Stream_Assistant.Singletons
             api.Settings.ClientId = Twitch.ClientID;
             api.Settings.AccessToken = Twitch.ChannelAuthKey;
             userManager = Twitch.UserManager;
+            redeemLists = Twitch.RedeemLists;
             hashChecker = new HashChecker();
             standardiseInput = new StandardiseInput();
         }
@@ -776,7 +782,7 @@ namespace Lakea_Stream_Assistant.Singletons
                 Logs.Instance.NewLog(LogLevel.Info, "Twitch Follow -> " + e.Notification.Payload.Event.UserName);
                 Dictionary<string, string> data = standardiseInput.ConvertTwitchFollowData(e);
                 IncomingEvent eve = new IncomingEvent(EventSource.Twitch, EventType.Twitch_Follow, data);
-                StreamAssistant.EventHandler.NewEvent(eve);
+                Task.Run(() => { StreamAssistant.EventHandler.NewEvent(eve); });
             }
         }
 
@@ -790,8 +796,14 @@ namespace Lakea_Stream_Assistant.Singletons
                 Logs.Instance.NewLog(LogLevel.Info, "Twitch Channel Redeem -> " + e.Notification.Payload.Event.Reward.Title);
                 Dictionary<string, string> data = standardiseInput.ConvertTwitchRedeemData(e);
                 IncomingEvent eve = new IncomingEvent(EventSource.Twitch, EventType.Twitch_Redeem, data);
-                StreamAssistant.EventHandler.NewEvent(eve);
-                userManager.UserRedeemedPoints(data);
+                _ = Task.Run(() => { StreamAssistant.EventHandler.NewEvent(eve); });
+                _ = Task.Run(() =>
+                {
+
+                    // Update user file before redeem lists as both read the user file
+                    TwitchUser user = userManager.UserRedeemedPoints(data);
+                    redeemLists.RedeemUsed(user, data);
+                });
             }
         }
 
@@ -805,12 +817,12 @@ namespace Lakea_Stream_Assistant.Singletons
                 Logs.Instance.NewLog(LogLevel.Info, $"Twitch Bits -> User: {e.Notification.Payload.Event.UserName}, Bits: {e.Notification.Payload.Event.Bits}");
                 Dictionary<string, string> data = standardiseInput.ConvertTwitchBitsData(e);
                 IncomingEvent eve = new IncomingEvent(EventSource.Twitch, EventType.Twitch_Bits, data);
-                StreamAssistant.EventHandler.NewEvent(eve);
+                Task.Run(() => { StreamAssistant.EventHandler.NewEvent(eve); });
             }
         }
 
-    // Called on a raid event, passes event info to the EventHandler
-    private async Task OnRaid(object sender, ChannelRaidArgs e)
+        // Called on a raid event, passes event info to the EventHandler
+        private async Task OnRaid(object sender, ChannelRaidArgs e)
         {
             string propToHash = e.Notification.Payload.Event.FromBroadcasterUserId + e.Notification.Payload.Event.Viewers + e.Notification.Metadata.MessageTimestamp;
             if (hashChecker.CheckPayloadIsntDuplicate("Twitch Raid", propToHash))
@@ -819,7 +831,7 @@ namespace Lakea_Stream_Assistant.Singletons
                 Logs.Instance.NewLog(LogLevel.Info, $"Twitch Raid -> {e.Notification.Payload.Event.FromBroadcasterUserName}");
                 Dictionary<string, string> data = standardiseInput.ConvertTwitchRaidData(e);
                 IncomingEvent eve = new IncomingEvent(EventSource.Twitch, EventType.Twitch_Raid, data);
-                StreamAssistant.EventHandler.NewEvent(eve);
+                Task.Run(() => { StreamAssistant.EventHandler.NewEvent(eve); });
             }
         }
 

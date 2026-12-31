@@ -1,5 +1,4 @@
-﻿using Lakea_Stream_Assistant.Enums;
-using Lakea_Stream_Assistant.Models.Events;
+﻿using Lakea_Stream_Assistant.Models.Events;
 using Lakea_Stream_Assistant.Models.Events.EventLists;
 using Lakea_Stream_Assistant.Singletons;
 using Lakea_Stream_Assistant.Static;
@@ -23,6 +22,7 @@ namespace Lakea_Stream_Assistant.EventProcessing.Commands
                 {
                     message += $"{(index + 1)}. {response.Listings[index].UserName} -> {response.Listings[index].Score} bits, ";
                 }
+                message = message.Substring(0, message.Length - 2);
                 args.Add("Message", message);
             }
             else

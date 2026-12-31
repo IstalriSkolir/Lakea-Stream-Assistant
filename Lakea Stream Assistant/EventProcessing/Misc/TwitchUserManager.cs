@@ -12,14 +12,12 @@ namespace Lakea_Stream_Assistant.EventProcessing.Misc
             json = new JSONIO();
         }
 
-        public void UserRedeemedPoints(Dictionary<string, string> data)
+        public TwitchUser UserRedeemedPoints(Dictionary<string, string> data)
         {
             string userFile = $"{userDirectory}\\{data["AccountID"]}.json";
             if (!File.Exists(userFile))
-            {
-                createNewUserFile(data, userFile);
-                return;
-            }
+                return createNewUserFile(data, userFile);
+
             TwitchUser user = json.ReadJSONFile<TwitchUser>(userFile);
             int index = int.MinValue;
             string redeemID = data["RedeemID"];
@@ -47,9 +45,10 @@ namespace Lakea_Stream_Assistant.EventProcessing.Misc
             }
             user.ChannelPoints.TotalSpent += Convert.ToInt64(data["RedeemCost"]);
             json.WriteJSONFile(userFile, user);
+            return user;
         }
 
-        private void createNewUserFile(Dictionary<string, string> data, string userFile)
+        private TwitchUser createNewUserFile(Dictionary<string, string> data, string userFile)
         {
             TwitchUser user = new TwitchUser();
             user.TwitchID = Convert.ToInt32(data["AccountID"]);
@@ -67,6 +66,7 @@ namespace Lakea_Stream_Assistant.EventProcessing.Misc
                 user.ChannelPoints.Redeems[0].RedemptionTotalSpent = Convert.ToInt64(data["RedeemCost"]);
             }
             json.WriteJSONFile(userFile, user);
+            return user;
         }
     }
 }

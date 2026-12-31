@@ -65,12 +65,12 @@ namespace Lakea_Stream_Assistant.EventProcessing.Misc
             isCaught = true;
             Task.Delay(tick).ContinueWith(t => timedEscapeAttempt());
             Task.Run(() => { updateRedeems(false); });
-            Task.Run(() => { createRetortRedeem(); });
+            //Task.Run(() => { createRetortRedeem(); });
         }
 
         public EventItem CheckIfCaptured(EventItem item)
         {
-            if (!isCaught || (item.EventGoal == EventGoal.Null || item.EventGoal == EventGoal.Lakea_Released) || bypassEvents.Contains(item.Type) )//item.Type == EventType.Lakea_Callback || item.Type == EventType.Lakea_Struggle)
+            if (!isCaught || (item.EventGoal == EventGoal.Null || item.EventGoal == EventGoal.Lakea_Released) || bypassEvents.Contains(item.Type))//item.Type == EventType.Lakea_Callback || item.Type == EventType.Lakea_Struggle)
             {
                 return item;
             }
@@ -121,16 +121,25 @@ namespace Lakea_Stream_Assistant.EventProcessing.Misc
 
         private async void updateRedeems(bool enabled)
         {
-            foreach(string id in redeemIDs)
+            foreach (string id in redeemIDs)
             {
                 UpdateCustomRewardRequest request = new UpdateCustomRewardRequest();
                 request.IsEnabled = enabled;
                 await Twitch.UpdateChannelRedeem(id, request);
             }
+            UpdateCustomRewardRequest retortRequest = new UpdateCustomRewardRequest();
+            retortRequest.Title = retortRedeem.Title;
+            retortRequest.Prompt = retortRedeem.Description;
+            retortRequest.Cost = retortRedeem.Cost;
+            retortRequest.IsEnabled = !enabled;
+            await Twitch.UpdateChannelRedeem(retortRedeem.ID, retortRequest);
         }
 
         private async void createRetortRedeem()
         {
+            // Code to create new channel redeem and have it added to the dictionaries
+            // Commented out and replaced with persistent redeem which is enabled/disabled as needed
+            // This is so that the the redeem ID remains consistent for channel points tracking
             CreateCustomRewardsRequest request = new CreateCustomRewardsRequest();
             request.Title = retortRedeem.Title;
             request.Prompt = retortRedeem.Description;
@@ -162,7 +171,7 @@ namespace Lakea_Stream_Assistant.EventProcessing.Misc
             };
             IncomingEvent eve = new IncomingEvent(EventSource.Lakea, EventType.Lakea_Released, data);
             Task.Run(() => { updateRedeems(true); });
-            Task.Run(() => { removeRetortRedeem(); });
+            //Task.Run(() => { removeRetortRedeem(); });
             Task.Run(() => {
                 StreamAssistant.EventHandler.NewEvent(eve);
             });
