@@ -226,6 +226,8 @@ public partial class SettingsCommands
 
     private CommandsTopBits topBitsField;
 
+    private CommandsTopPoints topPointsField;
+
     private CommandsTotalBits totalBitsField;
 
     private CommandsProcess processField;
@@ -283,6 +285,19 @@ public partial class SettingsCommands
         set
         {
             this.topBitsField = value;
+        }
+    }
+
+    /// <remarks/>
+    public CommandsTopPoints TopPoints
+    {
+        get
+        {
+            return this.topPointsField;
+        }
+        set
+        {
+            this.topPointsField = value;
         }
     }
 
@@ -537,6 +552,7 @@ public partial class RedeemsRetortRedeem
 {
 
     private string titleField;
+    private string idField;
 
     private string descriptionField;
 
@@ -554,6 +570,19 @@ public partial class RedeemsRetortRedeem
             this.titleField = value;
         }
     }
+
+    /// <remarks/>
+    public string ID
+    {
+        get
+        {
+            return this.idField;
+        }
+        set
+        {
+            this.idField = value;
+        }
+    } 
 
     /// <remarks/>
     public string Description
@@ -589,6 +618,44 @@ public partial class RedeemsRetortRedeem
 [System.ComponentModel.DesignerCategoryAttribute("code")]
 [System.Xml.Serialization.XmlTypeAttribute(AnonymousType = true)]
 public partial class CommandsTopBits
+{
+
+    private bool enabledField;
+
+    private bool modOnlyField;
+
+    /// <remarks/>
+    public bool Enabled
+    {
+        get
+        {
+            return this.enabledField;
+        }
+        set
+        {
+            this.enabledField = value;
+        }
+    }
+
+    /// <remarks/>
+    public bool ModOnly
+    {
+        get
+        {
+            return this.modOnlyField;
+        }
+        set
+        {
+            this.modOnlyField = value;
+        }
+    }
+}
+
+/// <remarks/>
+[System.SerializableAttribute()]
+[System.ComponentModel.DesignerCategoryAttribute("code")]
+[System.Xml.Serialization.XmlTypeAttribute(AnonymousType = true)]
+public partial class CommandsTopPoints
 {
 
     private bool enabledField;

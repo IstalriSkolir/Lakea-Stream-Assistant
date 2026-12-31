@@ -8,6 +8,7 @@ namespace Battle_Similator.Models.Encounters
         private IO io;
         private HealthBarImage healthBar;
         private string[] bossList;
+        private int bossStartingHealth;
 
         public BossEncounter(IO io, string config, string resourcePath)
         {
@@ -37,6 +38,7 @@ namespace Battle_Similator.Models.Encounters
             {
                 monster = io.LoadNPCData(CreatureType.Boss, bossList[0]);
             }
+            bossStartingHealth = monster.HP;
             return new Encounter(character, monster, "BOSSBATTLE");
         }
 
@@ -87,7 +89,8 @@ namespace Battle_Similator.Models.Encounters
             }
             string resultsString = "ENCOUNTER_TYPE:" + result.EncounterType + "\nCHARACTER_NAME:" + result.Character.Name + "\nCHARACTER_ID:" + 
                 result.Character.ID + "\nMONSTER_NAME:" + result.Monster.Name + "\nMONSTER_ID:" + result.Monster.ID + "\nWINNER:" + result.Winner + "\nXP_GAINED:" +
-                result.XPGained + "\nLEVEL_UP:" + result.LevelUp.ToString().ToUpper() + "\nCHARACTER_LEVEL:" + result.Character.Level + bossBeaten + allBossesBeaten;
+                result.XPGained + "\nLEVEL_UP:" + result.LevelUp.ToString().ToUpper() + "\nCHARACTER_LEVEL:" + result.Character.Level + bossBeaten + allBossesBeaten +
+                "\nBOSS_START_HEALTH:" + bossStartingHealth + "\nBOSS_END_HEALTH:" + result.Monster.HP + "\nBOSS_MAX_HEALTH:" + result.Monster.HPMax;
             io.SaveResultData(resultsString);
             healthBar.GenerateHealthBarImage(result.Monster);
         }

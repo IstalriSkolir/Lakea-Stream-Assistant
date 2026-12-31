@@ -44,6 +44,7 @@ namespace Lakea_Stream_Assistant.EventProcessing.Commands
                 { "totalcheers",totalBits },
                 { "totalpoints", new TotalPointsCommand(settings.ResourcePath) },
                 { "topbits", topBits },
+                { "toppoints", new TopPointsCommand() },
                 { "topcheers", topBits },
                 { "streak", streak },
                 { "watchstreak", streak }             
@@ -69,6 +70,7 @@ namespace Lakea_Stream_Assistant.EventProcessing.Commands
                 { "totalpoints", new CommandConfiguration("Total Points", settings.Commands.TotalPoints.Enabled, settings.Commands.TotalPoints.ModOnly) },
                 { "topbits", new CommandConfiguration("Top Bits", settings.Commands.TotalBits.Enabled, settings.Commands.TopBits.ModOnly) },
                 { "topcheers", new CommandConfiguration("Top Bits", settings.Commands.TotalBits.Enabled, settings.Commands.TopBits.ModOnly) },
+                { "toppoints", new CommandConfiguration("Top Points", settings.Commands.TopPoints.Enabled, settings.Commands.TopPoints.ModOnly) },
                 { "streak", new CommandConfiguration("Watch Streaks", settings.Commands.WatchStreak.Enabled, settings.Commands.WatchStreak.ModOnly) },
                 { "watchstreak", new CommandConfiguration("Watch Streaks", settings.Commands.WatchStreak.Enabled, settings.Commands.WatchStreak.ModOnly) },
             };
